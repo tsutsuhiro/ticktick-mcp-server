@@ -1,0 +1,11 @@
+version: 2
+# Supply-chain: automated dependency-update PRs (human-reviewed, never auto-merged).
+# Notably surfaces the stale @modelcontextprotocol/sdk (^0.6.0, current is 1.x) as a
+# reviewable major-bump PR. Install with `npm ci` so the sha512 package-lock.json
+# stays authoritative.
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
