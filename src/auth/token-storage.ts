@@ -39,7 +39,12 @@ export class TokenStorage {
         expiresAt: tokenInfo.expiresAt?.toISOString(),
       };
 
-      await fs.writeFile(this.credentialsPath, JSON.stringify(tokenData, null, 2));
+      // Write with owner-only permissions: this file holds long-lived OAuth
+      // access/refresh tokens and must not be world/group-readable.
+      await fs.writeFile(this.credentialsPath, JSON.stringify(tokenData, null, 2), { mode: 0o600 });
+      // `mode` on writeFile only applies when the file is created; enforce 0600 on an
+      // existing file too (it may have been created earlier with a looser umask).
+      await fs.chmod(this.credentialsPath, 0o600);
       logger.info(`Credentials saved to ${this.credentialsPath}`);
     } catch (error) {
       logger.error('Failed to save credentials:', error);
